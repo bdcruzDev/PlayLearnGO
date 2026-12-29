@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayLearn Go — Aprende inglés jugando, sin aburrirte</title>
+    <link rel="stylesheet" href="./assets/styles/main.css">
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ======================================================================
+       BARRA SUPERIOR CON LOGO SVG DE PLAYLEARN GO
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="App.navigate('dashboard')">
+        <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo PlayLearn Go">
+          <rect x="2" y="2" width="44" height="44" rx="13" fill="#0284c7"/>
+          <rect x="2" y="6" width="44" height="40" rx="13" fill="#0369a1" opacity="0.25"/>
+          <path d="M12 18C12 14.6863 14.6863 12 18 12H30C33.3137 12 36 14.6863 36 18V25C36 28.3137 33.3137 31 30 31H21L15 36V31C13.3431 31 12 29.6569 12 28V18Z" fill="#ffffff"/>
+          <path d="M21.5 17.5L29.5 21.5L21.5 25.5V17.5Z" fill="#16a34a"/>
+          <circle cx="37" cy="12" r="5" fill="#eab308"/>
+        </svg>
+        <div class="brand-copy">
+          <div class="brand-name">PlayLearn <span>Go</span></div>
+          <div class="brand-sub">Aprende inglés jugando, sin aburrirte</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navegación principal">
+        <button class="nav-tab active" data-nav="dashboard" onclick="App.navigate('dashboard')">🏠 Inicio</button>
+        <button class="nav-tab" data-nav="achievements" onclick="App.navigate('achievements')">🏅 Logros (100)</button>
+        <button class="nav-tab" data-nav="records" onclick="App.navigate('records')">📊 Récords</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="stat-pill streak" title="Racha de días">🔥 <span id="topStreak">0</span></div>
+        <div class="stat-pill xp" title="XP Total">⭐ <span id="topXP">0</span></div>
+        <button class="icon-btn" onclick="App.openGoalModal()" title="Meta diaria y recordatorios">🎯</button>
+        <button class="icon-btn" onclick="App.openJsonModal()" title="Inspector y validador JSON">🧩</button>
+        <button class="icon-btn" onclick="App.openProfileModal(false)" title="Perfil y respaldo">👤</button>
+        <button class="icon-btn" id="themeBtn" onclick="App.toggleTheme()" title="Modo claro/oscuro">🌙</button>
+        <button class="icon-btn" id="soundBtn" onclick="App.toggleSound()" title="Sonido">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       VISTA 1: DASHBOARD PRINCIPAL
+       ====================================================================== -->
+  <main id="dashboardView" class="container animate-in">
+    <section class="welcome-banner">
+      <div class="welcome-text">
+        <h1 id="greetingTitle">¡Hola!</h1>
+        <p id="greetingSubtitle">Elige un tema y practica inglés en rondas cortas.</p>
+      </div>
+      <div class="daily-goal-card">
+        <div class="daily-goal-top">
+          <span>🎯 Meta diaria: <strong id="dailyXpText">0 / 30 XP</strong></span>
+          <span id="dailyFreqText" style="color:var(--blue); font-size:0.78rem;">Todos los días</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="dailyXpFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="config-bar">
+      <div class="config-group">
+        <span class="config-label">Preguntas:</span>
+        <button class="chip" data-count="5" onclick="App.setConfig('count', 5)">5</button>
+        <button class="chip active" data-count="10" onclick="App.setConfig('count', 10)">10</button>
+        <button class="chip" data-count="15" onclick="App.setConfig('count', 15)">15</button>
+      </div>
+      <div class="config-group">
+        <span class="config-label">Estructura:</span>
+        <button class="chip active" data-form="all" onclick="App.setConfig('form', 'all')">Todo (+ - ?)</button>
+        <button class="chip" data-form="+" onclick="App.setConfig('form', '+')">Afirmación (+)</button>
+        <button class="chip" data-form="-" onclick="App.setConfig('form', '-')">Negación (-)</button>
+        <button class="chip" data-form="?" onclick="App.setConfig('form', '?')">Pregunta (?)</button>
+      </div>
+    </section>
+
+    <section class="modules-grid">
+      <article class="module-card m-green">
+        <div>
+          <div class="module-top">
+            <div class="module-icon">☀️</div>
+            <div class="best-badge" id="best-presentSimple">Récord: —</div>
+          </div>
+          <h2 class="module-title">Presente Simple</h2>
+          <p class="module-desc">Rutinas y hechos. 3ra persona (-s/-es), <strong>do/does</strong>, negaciones y preguntas.</p>
+        </div>
+        <label class="mix-check-wrap">
+          <input type="checkbox" class="mix-check" value="presentSimple" checked onchange="App.updateMixCount()" /> Incluir en Modo Mixto
+        </label>
+        <button class="btn btn-green" onclick="App.startLesson(['presentSimple'], 'Presente Simple', 'presentSimple')">Practicar</button>
+      </article>
+
+      <article class="module-card m-blue">
+        <div>
+          <div class="module-top">
+            <div class="module-icon">⚡</div>
+            <div class="best-badge" id="best-presentContinuous">Récord: —</div>
+          </div>
+          <h2 class="module-title">Presente Continuo</h2>
+          <p class="module-desc">Acciones en curso ahora mismo con <strong>am / is / are + verbo-ing</strong>.</p>
+        </div>
+        <label class="mix-check-wrap">
+          <input type="checkbox" class="mix-check" value="presentContinuous" checked onchange="App.updateMixCount()" /> Incluir en Modo Mixto
+        </label>
+        <button class="btn btn-blue" onclick="App.startLesson(['presentContinuous'], 'Presente Continuo', 'presentContinuous')">Practicar</button>
+      </article>
+
+      <article class="module-card m-orange">
+        <div>
+          <div class="module-top">
+            <div class="module-icon">🕰️</div>
+            <div class="best-badge" id="best-pastSimple">Récord: —</div>
+          </div>
+          <h2 class="module-title">Pasado Simple</h2>
+          <p class="module-desc">Acciones terminadas. Verbos regulares (-ed), irregulares y <strong>did / didn't</strong>.</p>
+        </div>
+        <label class="mix-check-wrap">
+          <input type="checkbox" class="mix-check" value="pastSimple" checked onchange="App.updateMixCount()" /> Incluir en Modo Mixto
+        </label>
+        <button class="btn btn-orange" onclick="App.startLesson(['pastSimple'], 'Pasado Simple', 'pastSimple')">Practicar</button>
+      </article>
+
+      <article class="module-card m-purple">
+        <div>
+          <div class="module-top">
+            <div class="module-icon">📚</div>
+            <div class="best-badge" id="best-verbs">Récord: —</div>
+          </div>
+          <h2 class="module-title">Solo Verbos (63)</h2>
+          <p class="module-desc">Significados, regulares/irregulares, formas verbales y audio <strong>en-US</strong>.</p>
+        </div>
+        <div>
+          <label class="mix-check-wrap" style="margin-bottom:8px;">
+            <input type="checkbox" class="mix-check" value="verbs" checked onchange="App.updateMixCount()" /> Incluir en Modo Mixto
+          </label>
+          <select id="verbSubmodeSelect" class="verb-mode-select" aria-label="Submodo de práctica de verbos">
+            <option value="classic">🎲 Mix Clásico (formas, tipo y significado)</option>
+            <option value="meaning">🔤 Significado (forma → español)</option>
+            <option value="pairs">🔗 Emparejar (formas y significados)</option>
+            <option value="write_form">✍️ Escribir forma (PS / PC / Pasado)</option>
+            <option value="tense_matrix">🧩 Asignar 3 Tiempos (PS, PC, Pasado)</option>
+          </select>
+          <button class="btn btn-purple" style="width:100%;" onclick="App.startVerbPractice()">Practicar</button>
+        </div>
+      </article>
+
+      <article class="module-card m-gold">
+        <div>
+          <div class="module-top">
+            <div class="module-icon">🎲</div>
+            <div class="best-badge" id="best-mixed">Récord: —</div>
+          </div>
+          <h2 class="module-title">Modo Mixto Personalizado</h2>
+          <p class="module-desc">Combina los temas marcados (<span id="mixCountText">4</span> seleccionados) en un solo reto.</p>
+        </div>
+        <button class="btn btn-gold" onclick="App.startMixed()">Iniciar Test Mixto</button>
+      </article>
+
+      <article class="module-card m-red">
+        <div>
+          <div class="module-top">
+            <div class="module-icon">🔄</div>
+            <div class="best-badge" id="mistakeCountBadge">0 pendientes</div>
+          </div>
+          <h2 class="module-title">Repaso de Errores (<span id="mistakeCountTitle">0</span>)</h2>
+          <p class="module-desc">Practica únicamente las preguntas y verbos en los que has fallado.</p>
+        </div>
+        <button class="btn btn-red" id="reviewMistakesBtn" onclick="App.startMistakeReview()" disabled>Repasar errores</button>
+      </article>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       VISTA 2: PANTALLA DE LECCIÓN (QUIZ)
+       ====================================================================== -->
+  <section id="quizView" class="quiz-screen hidden">
+    <div class="quiz-header">
+      <button class="close-btn" onclick="App.navigate('dashboard')" title="Salir">✕</button>
+      <div class="progress-track">
+        <div class="progress-fill" id="quizProgressFill"></div>
+      </div>
+      <div class="quiz-live-score" id="liveScore">0 pts</div>
+      <div class="hearts-box">❤️ <span id="heartsCount">5</span></div>
+    </div>
+
+    <div class="quiz-body animate-in" id="quizBody">
+      <div class="q-badges" id="qBadges"></div>
+      <h2 class="question-title" id="qTitle"></h2>
+      <div id="qContent"></div>
+    </div>
+
+    <footer class="quiz-footer" id="quizFooter">
+      <div class="quiz-footer-inner">
+        <div class="feedback-row" id="feedbackArea">
+          <div style="color:var(--text-muted); font-weight:700; font-size:0.88rem;">
+            Sin pista: +10 pts • Con pista: +7 pts (sin perder vida) • Fallo: -5 pts (-1 ❤️).
+          </div>
+        </div>
+        <button class="btn btn-green" id="quizActionBtn" onclick="App.handleQuizAction()" disabled>Verificar</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ======================================================================
+       VISTA 3: RESULTADOS
+       ====================================================================== -->
+  <section id="resultsView" class="container hidden animate-in">
+    <div class="results-card">
+      <div id="resEmoji" style="font-size:4rem; margin-bottom:8px;">🎉</div>
+      <h2 id="resTitle" style="font-size:1.85rem; font-weight:900;">¡Lección completada!</h2>
+      <p id="resSub" style="color:var(--text-muted); margin-top:6px;"></p>
+
+      <div id="newRecordTag" class="hidden" style="margin:14px auto 0; display:inline-block; background:var(--gold-soft); border:2px solid var(--gold); color:#854d0e; padding:6px 14px; border-radius:999px; font-weight:900; font-size:0.85rem;">
+        🏆 ¡NUEVO RÉCORD PERSONAL EN ESTA CATEGORÍA!
+      </div>
+
+      <div class="results-grid">
+        <div class="result-stat acc"><div class="lbl">Porcentaje</div><div class="val" id="resPct">0%</div></div>
+        <div class="result-stat pts"><div class="lbl">Puntos</div><div class="val" id="resPts">0/0</div></div>
+        <div class="result-stat"><div class="lbl">Aciertos</div><div class="val" id="resOk">0/0</div></div>
+        <div class="result-stat hints"><div class="lbl">Pistas</div><div class="val" id="resHints">0</div></div>
+        <div class="result-stat errs"><div class="lbl">Fallos</div><div class="val" id="resErr">0</div></div>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:20px;">
+        <button class="btn btn-green" onclick="App.retryLesson()">🔄 Practicar de nuevo</button>
+        <button class="btn btn-blue" onclick="App.navigate('dashboard')">🏠 Ir al inicio</button>
+        <button class="btn btn-outline" onclick="App.navigate('records')">📊 Ver Récords</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       VISTA 4: LOGROS (50 GENERALES + 10 POR TEMA = 100)
+       ====================================================================== -->
+  <section id="achievementsView" class="container hidden animate-in">
+    <h2 class="section-title">🏅 Logros de PlayLearn Go</h2>
+    <p id="achSubtitle" style="color:var(--text-muted); margin-bottom:14px;"></p>
+
+    <div class="filter-row" id="achFilters">
+      <button class="chip active" data-ach="all" onclick="App.setAchFilter('all')">Todos (100)</button>
+      <button class="chip" data-ach="general" onclick="App.setAchFilter('general')">Generales (50)</button>
+      <button class="chip" data-ach="present_simple" onclick="App.setAchFilter('present_simple')">Presente Simple (10)</button>
+      <button class="chip" data-ach="present_continuous" onclick="App.setAchFilter('present_continuous')">Presente Continuo (10)</button>
+      <button class="chip" data-ach="past_simple" onclick="App.setAchFilter('past_simple')">Pasado Simple (10)</button>
+      <button class="chip" data-ach="verbs_only" onclick="App.setAchFilter('verbs_only')">Verbos (10)</button>
+      <button class="chip" data-ach="mixed" onclick="App.setAchFilter('mixed')">Mixto (10)</button>
+    </div>
+
+    <div class="achievements-grid" id="achievementsGrid"></div>
+  </section>
+
+  <!-- ======================================================================
+       VISTA 5: RÉCORDS E HISTORIAL
+       ====================================================================== -->
+  <section id="recordsView" class="container hidden animate-in">
+    <h2 class="section-title">📊 Tus Récords por Categoría</h2>
+    <div class="bests-grid" id="bestsGrid"></div>
+
+    <div class="chart-card">
+      <div style="font-weight:900; margin-bottom:6px;">📈 Evolución de tus últimos 10 tests (%)</div>
+      <div class="chart-bars" id="recordsChart"></div>
+    </div>
+
+    <h3 class="section-title" style="font-size:1.15rem;">🕒 Historial detallado</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Módulo</th>
+            <th>%</th>
+            <th>Puntos</th>
+            <th>Aciertos</th>
+            <th>Pistas</th>
+            <th>Fallos</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       MODALES
+       ====================================================================== -->
+  <div id="profileModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="profileModalTitle">👋 ¡Bienvenido a PlayLearn Go!</h2>
+        <button class="close-btn" id="profileCloseBtn" onclick="App.closeModal('profileModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+          Personaliza tu perfil. Todo se guarda 100% local en tu navegador.
+        </p>
+        <div class="form-group">
+          <label for="profileNameInput">¿Cómo te llamas?</label>
+          <input type="text" id="profileNameInput" class="input-field" placeholder="Escribe tu nombre..." maxlength="30" />
+        </div>
+        <div class="form-group">
+          <label>¿Con qué género te identificas?</label>
+          <div class="gender-options">
+            <button type="button" class="gender-opt selected" data-gender="m" onclick="App.selectGender('m')">👨 Él / Hombre</button>
+            <button type="button" class="gender-opt" data-gender="f" onclick="App.selectGender('f')">👩 Ella / Mujer</button>
+            <button type="button" class="gender-opt" data-gender="n" onclick="App.selectGender('n')">🧑 Neutro / Otro</button>
+          </div>
+        </div>
+        <button class="btn btn-green" style="width:100%;" onclick="App.saveProfile()">Guardar perfil</button>
+
+        <div id="backupSection" style="margin-top:20px; padding-top:16px; border-top:2px solid var(--border);">
+          <div style="font-weight:800; font-size:0.84rem; margin-bottom:10px; color:var(--text-muted);">Respaldo de progreso (.json)</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-blue" style="flex:1; font-size:0.8rem;" onclick="App.exportFullProgress()">⬇️ Exportar</button>
+            <label class="btn btn-outline" style="flex:1; font-size:0.8rem; cursor:pointer;">
+              ⬆️ Importar
+              <input type="file" accept=".json" style="display:none;" onchange="App.importFullProgress(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="goalModal" class="modal-backdrop hidden" onclick="if(event.target===this) App.closeModal('goalModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🎯 Meta Diaria y Recordatorios</h2>
+        <button class="close-btn" onclick="App.closeModal('goalModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="goalXpSelect">Meta de XP diaria</label>
+          <select id="goalXpSelect" class="input-field">
+            <option value="20">20 XP — Casual</option>
+            <option value="30" selected>30 XP — Constante</option>
+            <option value="50">50 XP — Serio</option>
+            <option value="100">100 XP — Intenso</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="goalFreqSelect">Frecuencia de estudio</label>
+          <select id="goalFreqSelect" class="input-field">
+            <option value="Todos los días">Todos los días</option>
+            <option value="3 veces por semana">3 veces por semana</option>
+            <option value="2 veces por semana">2 veces por semana</option>
+          </select>
+        </div>
+        <button class="btn btn-green" style="width:100%; margin-bottom:16px;" onclick="App.saveGoalSettings()">Guardar meta</button>
+        <div style="padding-top:14px; border-top:2px solid var(--border); display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-blue" style="flex:1; font-size:0.8rem;" onclick="App.requestNotificationPermission()">🔔 Activar notificaciones</button>
+          <button class="btn btn-outline" style="flex:1; font-size:0.8rem;" onclick="App.testNotification()">📣 Probar ahora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="jsonModal" class="modal-backdrop hidden" onclick="if(event.target===this) App.closeModal('jsonModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🧩 Inspector y Validador JSON</h2>
+        <button class="close-btn" onclick="App.closeModal('jsonModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <button class="btn btn-outline" style="padding:8px 12px; font-size:0.78rem;" onclick="App.switchJsonTab('verbs')">Verbos (<span id="jsonVerbsCount">63</span>)</button>
+          <button class="btn btn-outline" style="padding:8px 12px; font-size:0.78rem;" onclick="App.switchJsonTab('exercises')">Ejercicios (<span id="jsonExCount">84</span>)</button>
+          <button class="btn btn-blue" style="padding:8px 12px; font-size:0.78rem;" onclick="App.validateCurrentJson()">✅ Validar</button>
+          <button class="btn btn-outline" style="padding:8px 12px; font-size:0.78rem;" onclick="App.downloadCurrentJson()">⬇️ Exportar</button>
+        </div>
+        <textarea id="jsonArea" class="json-area" spellcheck="false"></textarea>
+        <div id="jsonValidationMsg" style="margin-top:8px; font-size:0.84rem; font-weight:700; color:var(--green-dark);"></div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:12px;">
+          <button class="btn btn-outline" onclick="App.closeModal('jsonModal')">Cerrar</button>
+          <button class="btn btn-green" onclick="App.saveCustomJson()">💾 Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="achToastStack" class="ach-toast-stack" aria-live="polite"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./src/core/utils.js"></script>
+  <script src="./src/core/storage.js"></script>
+  <script src="./src/core/effects.js"></script>
+  <script src="./src/core/data-loader.js"></script>
+  <script src="./src/data/catalogs.js"></script>
+  <script src="./src/features/verb-questions.js"></script>
+  <script src="./src/features/achievements.js"></script>
+  <script src="./src/features/session-service.js"></script>
+  <script src="./src/features/quiz-engine.js"></script>
+  <script src="./src/features/progress-views.js"></script>
+  <script src="./src/features/settings-controller.js"></script>
+  <script src="./src/core/app.js"></script>
+</body>
+</html>
