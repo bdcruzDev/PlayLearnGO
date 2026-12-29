@@ -1,43 +1,160 @@
 # PlayLearn Go
 
-Aplicacion web en JavaScript vanilla para practicar y aprender ingles. El progreso se guarda en `localStorage` y puede desplegarse directamente en GitHub Pages.
+A lightweight, dependency-free English practice application built with vanilla JavaScript. PlayLearn Go runs entirely in the browser and stores progress locally with `localStorage`, making it suitable for static hosting on GitHub Pages.
 
-## Ejecutar localmente
+**Español:** Aplicación web ligera para practicar inglés, desarrollada con JavaScript vanilla y almacenamiento local del navegador.
 
-No requiere instalacion ni build. Abre `index.html` directamente o sirve la carpeta con una extension de servidor local:
+## Highlights
 
-```powershell
-python -m http.server 8080
+- 63 verbs with present, continuous, and past forms
+- 84 grammar exercises across Present Simple, Present Continuous, and Past Simple
+- Multiple practice modes: selection, reorder, cloze, matching, recall, and tense matrix
+- Local profiles, XP, streaks, records, mistake reviews, and achievements
+- Light and dark themes
+- Optional Web Speech pronunciation and Web Audio effects
+- Full progress and custom data import/export in JSON format
+- Responsive interface with no build step or third-party runtime dependencies
+
+## Requirements
+
+No installation or build tools are required.
+
+You only need:
+
+- A modern browser with `localStorage`, Web Audio, or Speech Synthesis support
+- Optional: VS Code Live Preview or a local HTTP server for development
+
+## Run Locally
+
+Open `index.html` directly in your browser. This is sufficient for normal local use.
+
+For development, you may optionally use VS Code's built-in browser preview or a preview extension.
+
+## Deploy to GitHub Pages
+
+1. Push the project contents to a GitHub repository.
+2. Open **Settings > Pages**.
+3. Select the repository branch and the `/` project root.
+4. Save the configuration and open the generated GitHub Pages URL.
+
+No build, compilation, package installation, or server is required. The entry point is `index.html`.
+
+## Project Structure
+
+```text
+PlayLearnGO/
+├── index.html
+├── assets/
+│   └── styles/
+│       └── main.css
+├── src/
+│   ├── core/
+│   │   ├── app.js
+│   │   ├── data-loader.js
+│   │   ├── effects.js
+│   │   ├── storage.js
+│   │   └── utils.js
+│   ├── data/
+│   │   └── catalogs.js
+│   └── features/
+│       ├── achievements.js
+│       ├── progress-views.js
+│       ├── quiz-engine.js
+│       ├── session-service.js
+│       ├── settings-controller.js
+│       └── verb-questions.js
+└── docs/
+    └── architecture.md
 ```
 
-Luego abre `http://localhost:8080`.
+## Architecture
 
-## Arquitectura
+`App` is the public application orchestrator. It maintains shared state and exposes the API used by the existing HTML handlers through `window.App`.
 
-- `index.html`: estructura semantica, vistas y puntos de conexion con la interfaz.
-- `assets/styles/main.css`: variables de tema, estilos responsivos y componentes visuales.
-- `src/data/catalogs.js`: catalogos con 63 verbos y 84 ejercicios, además de logros.
-- `src/core/app.js`: orquestador de la aplicación, estado de navegación y coordinación de vistas.
-- `src/core/storage.js`: persistencia de estado y datos personalizados en `localStorage`.
-- `src/core/effects.js`: audio y animaciones compartidas.
-- `src/core/utils.js`: utilidades puras reutilizables.
-- `src/core/data-loader.js`: carga, normalización y auditoría de datos.
-- `src/features/verb-questions.js`: generación completa de preguntas de verbos.
-- `src/features/achievements.js`: reglas de desbloqueo de logros.
-- `src/features/session-service.js`: creación y repetición de sesiones.
-- `src/features/quiz-engine.js`: validación, puntuación y cierre de preguntas.
-- `src/features/progress-views.js`: logros, récords e historial.
-- `src/features/settings-controller.js`: perfil, metas, respaldos y JSON.
-- `docs/architecture.md`: decisiones y límites de la arquitectura.
+Specialized responsibilities are delegated to focused modules:
 
-## Datos y persistencia
+- `core/storage.js` manages versioned browser persistence.
+- `core/data-loader.js` loads, normalizes, and audits catalog data.
+- `core/effects.js` encapsulates Web Audio and confetti effects.
+- `core/utils.js` provides pure reusable helpers.
+- `features/session-service.js` creates and retries practice sessions.
+- `features/quiz-engine.js` validates answers, updates XP and lives, and completes lessons.
+- `features/verb-questions.js` generates every verb practice submode.
+- `features/achievements.js` evaluates achievement unlock conditions.
+- `features/progress-views.js` renders achievements, records, charts, and history.
+- `features/settings-controller.js` manages profile, goals, notifications, backups, and JSON editing.
 
-La aplicacion utiliza claves versionadas de `localStorage`. Los datos editables pueden exportarse e importarse desde la interfaz mediante archivos JSON.
+Detailed design decisions are documented in [docs/architecture.md](docs/architecture.md).
 
-## Convenciones
+## Data and Local Persistence
 
-- JavaScript vanilla, sin frameworks ni herramientas de build obligatorias.
-- Funciones publicas del controlador disponibles mediante `window.App` para mantener compatibilidad con los manejadores actuales.
-- Separacion de datos, estilos y control principal.
-- Los datos compartidos se exponen mediante `window.PlayLearnGoData` para GitHub Pages y carga sin bundler.
-- Los cambios futuros deben conservar las claves existentes de `localStorage` o incluir migracion.
+Progress and custom content are stored in the browser. The main state key is:
+
+```text
+playlearn_go_state_v1
+```
+
+Additional custom-data keys include:
+
+```text
+playlearn_go_verbs
+playlearn_go_exercises
+```
+
+No user information is sent to a server. Clearing browser storage removes the local profile, progress, and custom catalog changes. Users can export full progress or individual JSON catalogs from the in-app tools.
+
+## Development Guide
+
+### Adding a Verb
+
+Add or update an entry in `src/data/catalogs.js`. A verb should include:
+
+- `id`
+- `base`
+- `thirdPerson`
+- `continuous`
+- `past`
+- `meaningEs`
+- `meaningContinuousEs`
+- `meaningPastEs`
+- `isRegular`
+- `type`
+- `example`
+
+Keep verb data consistent with the existing catalog before editing generated question logic.
+
+### Adding an Exercise
+
+Add an exercise to `DEFAULT_EXERCISES` in `src/data/catalogs.js`. Include a unique `id`, module, structure, exercise kind, prompt, and a clear expected answer.
+
+Supported existing exercise kinds include:
+
+- `choice`
+- `structure`
+- `reorder`
+- `cloze`
+- `pairs`
+- `recall`
+- `tense_matrix`
+
+### Adding a Feature
+
+Place feature-specific behavior inside `src/features/`. Keep modules focused on one responsibility and expose a small public object or function to `App`.
+
+## Code Conventions
+
+- Use plain, modern JavaScript supported by current browsers.
+- Keep HTML handlers compatible with `window.App` unless the application is migrated to modules with an explicit bundler.
+- Separate data, browser persistence, UI rendering, session state, and validation rules.
+- Use clear names and short comments for non-obvious behavior.
+- Preserve existing `localStorage` keys or provide a migration before changing their format.
+- Do not introduce runtime dependencies unless they reduce substantial implementation risk.
+- Add or update relevant documentation alongside architectural changes.
+
+## Browser Compatibility
+
+PlayLearn Go targets modern Chromium, Firefox, and Safari releases. Speech synthesis, notifications, and Web Audio availability may vary by browser and operating system.
+
+## License
+
+Add a license file before publishing or distributing the project publicly.
